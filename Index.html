@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Bani Pasricha</title>
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #faf8f5;
+    color: #1a1a1a;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  button { font-family: inherit; cursor: pointer; }
+
+  #app {
+    display: flex; flex-direction: column;
+    height: 100vh; height: 100dvh;
+    max-width: 500px; margin: 0 auto;
+    background: #faf8f5; position: relative;
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px 12px;
+    border-bottom: 0.5px solid rgba(0,0,0,0.08);
+    background: #faf8f5; flex-shrink: 0;
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+  .brand { font-family: 'Cormorant Garamond', serif; font-size: 18px; letter-spacing: 4px; }
+  .topbar-icons { display: flex; gap: 16px; align-items: center; }
+  .topbar-icons i { font-size: 22px; color: #1a1a1a; cursor: pointer; }
+  .back-btn { background: none; border: none; padding: 4px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .back-btn.visible { opacity: 1; pointer-events: auto; }
+  .back-btn i { font-size: 24px; }
+  .cart-badge { position: relative; }
+  .cart-badge[data-count]:not([data-count="0"])::after {
+    content: attr(data-count);
+    position: absolute; top: -4px; right: -6px;
+    background: #8b6f3a; color: white;
+    font-size: 10px; width: 16px; height: 16px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #faf8f5; }
+  .content::-webkit-scrollbar { display: none; }
+
+  .tabs {
+    display: flex; justify-content: space-around;
+    padding: 10px 0 14px;
+    border-top: 0.5px solid rgba(0,0,0,0.08);
+    background: #faf8f5; flex-shrink: 0;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .tab { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 10px; color: #888; transition: color 0.2s; }
+  .tab.active { color: #8b6f3a; }
+  .tab i { font-size: 22px; }
+  .tab span { font-size: 10px; letter-spacing: 1.5px; }
+
+  .section-label { font-size: 10px; letter-spacing: 3px; color: #8b6f3a; margin-bottom: 4px; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; }
+  .btn-primary { background: #1a1a1a; color: white; border: none; padding: 14px 24px; font-size: 12px; letter-spacing: 2px; width: 100%; }
+  .btn-secondary { background: transparent; color: #1a1a1a; border: 0.5px solid #1a1a1a; padding: 14px 24px; font-size: 12px; letter-spacing: 2px; width: 100%; }
+
+  .hero { position: relative; height: 420px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; color: white; }
+  .hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.6) 100%); }
+  .hero-content { position: relative; z-index: 1; padding: 28px; }
+  .hero-eyebrow { font-size: 11px; letter-spacing: 3px; margin-bottom: 10px; }
+  .hero-title { font-family: 'Cormorant Garamond', serif; font-size: 40px; line-height: 1; margin-bottom: 18px; }
+  .hero-btn { background: white; color: #1a1a1a; border: none; padding: 12px 24px; font-size: 11px; letter-spacing: 2px; align-self: flex-start; }
+
+  .row { padding: 28px 20px 12px; }
+  .h-scroll { display: flex; gap: 10px; padding: 0 20px 24px; overflow-x: auto; scroll-snap-type: x mandatory; align-items: flex-start; }
+  .h-scroll::-webkit-scrollbar { display: none; }
+
+  .celeb-tile { flex: 0 0 130px; scroll-snap-align: start; }
+  .celeb-tile-img { width: 130px; height: 170px; margin-bottom: 10px; background-size: cover; background-position: center top; background-color: #d4b896; display: block; }
+  .celeb-tile-name { font-size: 14px; font-weight: 500; line-height: 1.2; margin-bottom: 4px; }
+  .celeb-tile-sub { font-size: 10px; color: #888; letter-spacing: 1.5px; }
+
+  .collection-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px 24px; }
+  .collection-card { height: 200px; display: flex; align-items: flex-end; padding: 14px; color: white; position: relative; background-size: cover; background-position: center; background-color: #8b6f3a; }
+  .collection-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.55) 100%); }
+  .collection-card > div { position: relative; z-index: 1; }
+  .collection-card-name { font-family: 'Cormorant Garamond', serif; font-size: 19px; }
+  .collection-card-link { font-size: 9px; letter-spacing: 2px; margin-top: 4px; }
+
+  .cta-banner { background: #f0e6d8; padding: 28px 20px; text-align: center; }
+  .cta-banner i { font-size: 28px; color: #8b6f3a; }
+  .cta-banner-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; margin: 10px 0 6px; }
+  .cta-banner-desc { font-size: 13px; color: #555; margin-bottom: 16px; }
+
+  .shop-header { padding: 20px 20px 16px; }
+  .filter-row { display: flex; gap: 8px; padding: 0 20px 16px; overflow-x: auto; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-chip { background: transparent; color: #1a1a1a; border: 0.5px solid #ccc; padding: 7px 16px; font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
+  .filter-chip.active { background: #1a1a1a; color: white; border-color: #1a1a1a; }
+
+  .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 0 20px 24px; }
+  .product-card { position: relative; }
+  .product-img { height: 220px; margin-bottom: 8px; position: relative; background-size: cover; background-position: center top; background-color: #d4b896; }
+  .product-img i.wishlist { position: absolute; top: 10px; right: 10px; font-size: 20px; color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+  .product-img i.wishlist.active { color: #c94d4d; }
+  .product-name { font-size: 12px; margin-bottom: 3px; line-height: 1.3; }
+  .product-price { font-size: 12px; color: #8b6f3a; font-weight: 500; }
+
+  .closet-row { display: flex; gap: 14px; padding: 16px 20px; border-bottom: 0.5px solid rgba(0,0,0,0.08); }
+  .closet-img { width: 86px; height: 110px; flex-shrink: 0; background-size: cover; background-position: center top; background-color: #d4b896; }
+  .closet-info { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .closet-name { font-family: 'Cormorant Garamond', serif; font-size: 19px; }
+  .closet-occ { font-size: 11px; color: #888; letter-spacing: 1.5px; margin: 4px 0 8px; }
+  .closet-link { font-size: 11px; color: #8b6f3a; letter-spacing: 1px; }
+
+  .atelier-hero { height: 220px; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; padding: 24px; text-align: center; background-size: cover; background-position: center; background-color: #6b5234; }
+  .atelier-hero::before { content: ''; position: absolute; inset: 0; background: rgba(26,26,26,0.55); }
+  .atelier-hero > * { position: relative; z-index: 1; }
+  .atelier-hero i { font-size: 36px; }
+  .atelier-hero-title { font-family: 'Cormorant Garamond', serif; font-size: 30px; margin-top: 10px; }
+  .atelier-hero-sub { font-size: 11px; letter-spacing: 2.5px; margin-top: 6px; }
+
+  .atelier-body { padding: 24px 20px; }
+  .atelier-intro { font-size: 14px; color: #555; line-height: 1.7; margin-bottom: 22px; }
+  .atelier-item { display: flex; gap: 14px; padding: 16px; background: white; border: 0.5px solid rgba(0,0,0,0.08); align-items: center; margin-bottom: 12px; }
+  .atelier-item i.lead { font-size: 24px; color: #8b6f3a; }
+  .atelier-item-content { flex: 1; }
+  .atelier-item-title { font-size: 14px; font-weight: 500; }
+  .atelier-item-sub { font-size: 11px; color: #888; margin-top: 3px; }
+  .atelier-item i.chev { font-size: 18px; color: #888; }
+
+  .profile-header { text-align: center; padding: 28px 20px 24px; }
+  .avatar { width: 78px; height: 78px; border-radius: 50%; background: #d4b896; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; color: white; font-family: 'Cormorant Garamond', serif; font-size: 30px; }
+  .vip-badge { font-size: 11px; color: #8b6f3a; letter-spacing: 2.5px; margin-top: 4px; }
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px 24px; }
+  .stat-card { background: #f0e6d8; padding: 16px; text-align: center; }
+  .stat-val { font-family: 'Cormorant Garamond', serif; font-size: 26px; }
+  .stat-lbl { font-size: 10px; letter-spacing: 1.5px; color: #555; margin-top: 2px; }
+
+  .menu-list { padding: 0 20px 40px; }
+  .menu-item { display: flex; gap: 14px; padding: 16px 0; border-bottom: 0.5px solid rgba(0,0,0,0.08); align-items: center; }
+  .menu-item i.lead { font-size: 20px; color: #8b6f3a; width: 26px; }
+  .menu-item-label { flex: 1; font-size: 14px; }
+  .menu-item i.chev { font-size: 16px; color: #888; }
+
+  .pd-img { height: 480px; position: relative; background-size: cover; background-position: center top; background-color: #d4b896; }
+  .pd-dots { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+  .pd-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.6); }
+  .pd-dot.active { background: white; }
+  .pd-body { padding: 24px 20px 40px; }
+  .pd-collection-label { font-size: 10px; letter-spacing: 3px; color: #8b6f3a; margin-bottom: 6px; }
+  .pd-name { font-family: 'Cormorant Garamond', serif; font-size: 30px; margin-bottom: 6px; }
+  .pd-price { font-size: 19px; color: #8b6f3a; font-weight: 500; margin-bottom: 18px; }
+  .pd-desc { font-size: 13px; color: #555; line-height: 1.7; margin-bottom: 22px; }
+  .pd-size-label { font-size: 11px; letter-spacing: 2px; color: #888; margin-bottom: 10px; }
+  .pd-size-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .pd-size { width: 44px; height: 44px; border: 0.5px solid #ccc; background: transparent; color: #1a1a1a; font-size: 12px; }
+  .pd-size.active { background: #1a1a1a; color: white; border-color: #1a1a1a; }
+  .pd-buttons { display: flex; flex-direction: column; gap: 8px; }
+  .pd-view-site { margin-top: 14px; text-align: center; font-size: 11px; letter-spacing: 1.5px; color: #8b6f3a; display: block; }
+  .pd-sustainability { margin-top: 24px; padding: 16px; background: #f0e6d8; display: flex; gap: 12px; align-items: center; }
+  .pd-sustainability i { font-size: 22px; color: #8b6f3a; }
+  .pd-sustainability-text { font-size: 11px; color: #555; line-height: 1.5; }
+
+  .coll-hero { height: 280px; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; padding: 24px; text-align: center; background-size: cover; background-position: center; background-color: #8b6f3a; }
+  .coll-hero::before { content: ''; position: absolute; inset: 0; background: rgba(26,26,26,0.5); }
+  .coll-hero > * { position: relative; z-index: 1; }
+  .coll-hero-eyebrow { font-size: 10px; letter-spacing: 3px; }
+  .coll-hero-title { font-family: 'Cormorant Garamond', serif; font-size: 42px; margin-top: 8px; }
+  .coll-hero-desc { font-size: 13px; margin-top: 12px; max-width: 320px; line-height: 1.5; }
+  .coll-count { padding: 18px 20px; font-size: 12px; color: #888; }
+  .coll-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  .coll-item { height: 280px; position: relative; display: flex; align-items: flex-end; padding: 14px; color: white; background-size: cover; background-position: center top; background-color: #d4b896; }
+  .coll-item::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.65) 100%); }
+  .coll-item > div { position: relative; z-index: 1; }
+  .coll-item-name { font-size: 13px; }
+  .coll-item-price { font-size: 11px; margin-top: 3px; }
+
+  .celeb-hero { height: 380px; position: relative; display: flex; align-items: flex-end; padding: 24px; color: white; background-size: cover; background-position: center top; background-color: #8b6f3a; }
+  .celeb-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.7) 100%); }
+  .celeb-hero-info { position: relative; z-index: 1; }
+  .celeb-hero-eyebrow { font-size: 10px; letter-spacing: 3px; }
+  .celeb-hero-name { font-family: 'Cormorant Garamond', serif; font-size: 38px; margin-top: 6px; }
+  .celeb-hero-sub { font-size: 12px; margin-top: 8px; }
+
+  .celeb-body { padding: 24px 20px 40px; }
+  .celeb-intro { font-size: 13px; color: #555; line-height: 1.7; margin-bottom: 24px; }
+  .celeb-shop-label { font-size: 10px; letter-spacing: 3px; color: #8b6f3a; margin-bottom: 14px; }
+  .celeb-look-row { display: flex; gap: 14px; padding: 14px 0; border-bottom: 0.5px solid rgba(0,0,0,0.08); align-items: center; }
+  .celeb-look-img { width: 64px; height: 84px; flex-shrink: 0; background-size: cover; background-position: center top; background-color: #d4b896; }
+  .celeb-look-info { flex: 1; }
+  .celeb-look-name { font-size: 13px; }
+  .celeb-look-price { font-size: 12px; color: #8b6f3a; margin-top: 4px; }
+  .celeb-look-row i { font-size: 16px; color: #888; }
+
+  .cart-empty { text-align: center; padding: 80px 24px; }
+  .cart-empty i { font-size: 48px; color: #d4b896; }
+  .cart-empty-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; margin: 16px 0 8px; }
+  .cart-empty-sub { font-size: 13px; color: #888; margin-bottom: 24px; }
+  .cart-item { display: flex; gap: 14px; padding: 16px 20px; border-bottom: 0.5px solid rgba(0,0,0,0.08); }
+  .cart-item-img { width: 72px; height: 92px; flex-shrink: 0; background-size: cover; background-position: center top; background-color: #d4b896; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 13px; margin-bottom: 4px; }
+  .cart-item-size { font-size: 11px; color: #888; margin-bottom: 8px; }
+  .cart-item-price { font-size: 13px; color: #8b6f3a; font-weight: 500; }
+  .cart-item-remove { background: none; border: none; font-size: 18px; color: #888; align-self: flex-start; }
+  .cart-summary { padding: 20px; border-top: 0.5px solid rgba(0,0,0,0.08); background: #f0e6d8; }
+  .cart-total-row { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 14px; }
+  .cart-total-row.grand { font-size: 16px; font-weight: 500; }
+
+  .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(100px); background: #1a1a1a; color: white; padding: 12px 20px; border-radius: 4px; font-size: 12px; letter-spacing: 1px; transition: transform 0.3s; z-index: 100; pointer-events: none; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .install-prompt { position: fixed; bottom: 100px; left: 16px; right: 16px; background: #1a1a1a; color: white; padding: 14px 16px; border-radius: 8px; display: none; align-items: center; gap: 12px; max-width: 468px; margin: 0 auto; z-index: 50; }
+  .install-prompt.show { display: flex; }
+  .install-prompt-text { flex: 1; font-size: 12px; }
+  .install-prompt button { background: #8b6f3a; color: white; border: none; padding: 8px 14px; font-size: 11px; letter-spacing: 1px; border-radius: 4px; }
+  .install-prompt .close { background: none; padding: 4px; font-size: 18px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="topbar">
+    <button class="back-btn" id="back-btn" onclick="goBack()" aria-label="Back"><i class="ti ti-chevron-left"></i></button>
+    <div class="brand">BANI PASRICHA</div>
+    <div class="topbar-icons">
+      <i class="ti ti-search" onclick="showToast('Search coming soon')"></i>
+      <span class="cart-badge" id="cart-badge" data-count="0" onclick="navigate('cart')"><i class="ti ti-shopping-bag"></i></span>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="home" onclick="navigate('home', true)"><i class="ti ti-home"></i><span>HOME</span></button>
+    <button class="tab" data-tab="shop" onclick="navigate('shop', true)"><i class="ti ti-hanger"></i><span>SHOP</span></button>
+    <button class="tab" data-tab="closet" onclick="navigate('closet', true)"><i class="ti ti-sparkles"></i><span>LOOKBOOK</span></button>
+    <button class="tab" data-tab="atelier" onclick="navigate('atelier', true)"><i class="ti ti-needle"></i><span>ATELIER</span></button>
+    <button class="tab" data-tab="profile" onclick="navigate('profile', true)"><i class="ti ti-user"></i><span>ME</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="install-prompt" id="install-prompt">
+  <div class="install-prompt-text">Install Bani Pasricha for the full experience</div>
+  <button onclick="installApp()">Install</button>
+  <button class="close" onclick="hideInstall()" aria-label="Close">×</button>
+</div>
+
+<script>
+// Real data from banipasricha.com Shopify CDN
+const CDN = 'https://banipasricha.com/cdn/shop/files/';
+
+const COLLECTIONS = [
+  { id: 'imperial', name: 'The Imperial', slug: 'the-imperial', image: CDN+'Rose-Bridal-Gown-5.jpg?width=800', desc: 'A regal homage to old-world opulence, hand-crafted in silk and zardozi.' },
+  { id: 'nina', name: 'Nina', slug: 'nina', image: CDN+'Golden-Sunshine-1.jpg?width=800', desc: "Dedicated to her late mother. Each garment represents a gemstone — strength, beauty, and elegance." },
+  { id: 'pharaoh', name: "The Pharaoh's", slug: 'the-pharaohs', image: CDN+'Royal-6.jpg?width=800', desc: 'Ancient inspiration, modernised with Indian couture craftsmanship.' },
+  { id: 'regal', name: 'Regal', slug: 'spring24-collection', image: CDN+'Angel-Dress-with-Jacket-1.jpg?width=800', desc: 'Spring 2024 — bold, brave, and beautifully tailored.' },
+  { id: 'timeless', name: 'Timeless', slug: 'timeless-collection', image: CDN+'Bani-2.jpg?width=800', desc: "Pieces beyond season. London Fashion Week SS'23." },
+  { id: 'seashell', name: 'Seashell', slug: 'seashell', image: CDN+'Studio-Session-8215.jpg?width=800', desc: 'Pearl tones and ocean-inspired tailoring in wool, pashmina and silk.' }
+];
+
+const PRODUCTS = [
+  // THE IMPERIAL
+  { id: 'rose-bridal-gown', name: 'Rose Bridal Gown', price: 3800, collection: 'imperial', img: CDN+'Rose-Bridal-Gown-5.jpg?width=600', desc: 'A bridal statement gown in soft rose, hand-embellished with intricate beadwork. From The Imperial collection.' },
+  { id: 'katrina', name: 'Katrina', price: 560, collection: 'imperial', img: CDN+'Katrina-4.jpg?width=600', desc: 'A flowing piece from The Imperial collection.' },
+  { id: 'sophia', name: 'Sophia', price: 1100, collection: 'imperial', img: CDN+'Sophia-3.jpg?width=600', desc: 'Sculptural silhouette with refined detailing.' },
+  { id: 'royal', name: 'Royal', price: 3950, collection: 'imperial', img: CDN+'Royal-6.jpg?width=600', desc: 'A signature gown — black-tie ready, hand-finished.' },
+  { id: 'angel-suit', name: 'Angel Suit', price: 1800, collection: 'imperial', img: CDN+'Angel-Suit-7.jpg?width=600', desc: 'Tailored suit set from The Imperial collection.' },
+  { id: 'angel-dress', name: 'Angel Dress', price: 1100, collection: 'imperial', img: CDN+'Angel-Dress-Without-Jacket-6.jpg?width=600', desc: 'Elegant dress, also available with jacket.' },
+  { id: 'georgina', name: 'Imperial', price: 3600, collection: 'imperial', img: CDN+'Georgina-5.jpg?width=600', desc: 'The eponymous Imperial piece — a hand-embroidered silk gown with intricate zardozi work.' },
+  { id: 'blanc-noir-midi', name: 'Blanc And Noir Midi', price: 7200, collection: 'imperial', img: CDN+'Blanc-And-Noir-Midi-2.jpg?width=600', desc: 'High couture in black and white. A signature piece.' },
+  { id: 'bani', name: 'Bani', price: 1250, collection: 'imperial', img: CDN+'Bani-2.jpg?width=600', desc: 'The eponymous piece — a study in form and craftsmanship.' },
+  { id: 'angel-dress-jacket', name: 'Angel Dress With Jacket', price: 2200, collection: 'imperial', img: CDN+'Angel-Dress-with-Jacket-1.jpg?width=600', desc: 'Dress and statement jacket set.' },
+  { id: 'denim-jumpsuit', name: 'Denim Jumpsuit', price: 850, collection: 'imperial', img: CDN+'Denim-Jumpsuit-5.jpg?width=600', desc: 'A modern jumpsuit with couture detailing.' },
+  { id: 'blue-bead-ring-dress', name: 'Blue Bead Ring Dress', price: 420, collection: 'imperial', img: CDN+'Blue-bead-ring-dress-7.jpg?width=600', desc: 'Elegant beaded detail dress in blue.' },
+
+  // NINA
+  { id: 'emerald-fusion-saree', name: 'Emerald Fusion Saree', price: 540, collection: 'nina', img: CDN+'Emarald-Fusion-Saree.jpg?width=600', desc: 'A fusion saree in deep emerald — Turkey edition. Each Nina piece represents a gemstone.' },
+  { id: 'rose', name: 'Rose', price: 650, collection: 'nina', img: CDN+'Rose.jpg?width=600', desc: 'A fusion drape in rose — feminine and free-flowing.' },
+  { id: 'amethyst', name: 'Amethyst', price: 650, collection: 'nina', img: CDN+'Amethyst.jpg?width=600', desc: 'Amethyst-toned fusion saree representing strength and beauty.' },
+  { id: 'ruby', name: 'Ruby', price: 540, collection: 'nina', img: CDN+'Ruby.jpg?width=600', desc: 'A ruby-toned fusion saree from the Nina collection.' },
+  { id: 'golden-sunshine', name: 'Golden Sunshine', price: 1800, collection: 'nina', img: CDN+'Golden-Sunshine-1.jpg?width=600', desc: 'A radiant gold piece from Nina — strength, beauty, freedom.' },
+  { id: 'moon-star', name: 'Moon Star', price: 855, collection: 'nina', img: CDN+'Moon-Star.jpg?width=600', desc: 'Celestial-inspired silhouette.' },
+  { id: 'rose-star', name: 'Rose Star', price: 1800, collection: 'nina', img: CDN+'Rose-Star.jpg?width=600', desc: 'A statement piece in rose — Nina collection.' },
+  { id: 'amethyst-star', name: 'Amethyst Star', price: 1800, collection: 'nina', img: CDN+'Amethyst-Star1.jpg?width=600', desc: 'Amethyst star — a celestial Nina piece.' },
+  { id: 'emerald-star', name: 'Emerald Star', price: 1800, collection: 'nina', img: CDN+'Emarald-Star1.jpg?width=600', desc: 'Emerald-toned statement piece.' },
+  { id: 'ruby-star', name: 'Ruby Star', price: 1800, collection: 'nina', img: CDN+'Ruby-Star1.jpg?width=600', desc: 'Ruby-toned celestial piece.' },
+
+  // SEASHELL
+  { id: 'coco-pashmina-shirt', name: 'Black Coco Pashmina Shirt', price: 400, collection: 'seashell', img: CDN+'Studio-Session-7794-1.jpg?width=600', desc: 'Pashmina shirt in black — refined daywear from the Seashell collection.' },
+  { id: 'coco-wool-skirt', name: 'Black Coco Wool Skirt', price: 350, collection: 'seashell', img: CDN+'Studio-Session-7728.jpg?width=600', desc: 'Black wool skirt with sculptural finish.' },
+  { id: 'coco-wool-overcoat', name: 'Black Coco Wool Overcoat', price: 1250, collection: 'seashell', img: CDN+'Studio-Session-7878.jpg?width=600', desc: 'Statement wool overcoat in deep black.' },
+  { id: 'lyla-wool-dress', name: 'Black Lyla Wool Dress', price: 400, collection: 'seashell', img: CDN+'Studio-Session-7455.jpg?width=600', desc: 'Elegant wool dress with clean architectural lines.' },
+  { id: 'eirena-cape', name: 'Black Eirena Cape', price: 2100, collection: 'seashell', img: CDN+'Studio-Session-7655-1.jpg?width=600', desc: 'Statement black cape — Seashell ready-to-wear.' },
+  { id: 'eirena-pashmina-shirt', name: 'Black Eirena Pashmina Shirt', price: 350, collection: 'seashell', img: CDN+'Studio-Session-7556.jpg?width=600', desc: 'Soft pashmina shirt — sophisticated layering.' },
+  { id: 'eirena-wool-trouser', name: 'Black Eirena Wool Trouser', price: 370, collection: 'seashell', img: CDN+'Studio-Session-7497.jpg?width=600', desc: 'Tailored wool trousers in black.' },
+  { id: 'elysia-wool-dress', name: 'Grey Elysia Wool Dress', price: 550, collection: 'seashell', img: CDN+'Studio-Session-7159.jpg?width=600', desc: 'Grey wool dress with sculptural finish.' },
+  { id: 'elysia-scalloped-overcoat', name: 'Grey Elysia Scalloped Overcoat', price: 2625, collection: 'seashell', img: CDN+'Studio-Session-7269-1.jpg?width=600', desc: 'Scalloped wool overcoat — a Seashell hero piece.' },
+  { id: 'lumina-crop-top', name: 'Ecru White Lumina Crop Top', price: 735, collection: 'seashell', img: CDN+'Studio-Session-8215.jpg?width=600', desc: 'Structured wool crop top in ecru white.' },
+  { id: 'lumina-wool-skirt', name: 'Ecru White Lumina Wool Skirt', price: 735, collection: 'seashell', img: CDN+'Studio-Session-8201-Custom.jpg?width=600', desc: 'Pristine ecru wool skirt — perfectly tailored.' },
+  { id: 'lunara-crop-top', name: 'Ecru White Lunara Scalloped Crop', price: 1155, collection: 'seashell', img: CDN+'Studio-Session-8440.jpg?width=600', desc: 'Scalloped wool crop top in ecru white.' },
+  { id: 'lunara-trouser', name: 'Ecru White Lunara Trouser', price: 1365, collection: 'seashell', img: CDN+'Studio-Session-8504.jpg?width=600', desc: 'Flair-bottom wool trouser with embellishment at the waistband.' },
+  { id: 'nixie-pashmina-shirt', name: 'Black Nixie Pashmina Shirt', price: 840, collection: 'seashell', img: CDN+'Studio-Session-7910.jpg?width=600', desc: 'Statement pashmina shirt — Seashell collection.' },
+
+  // REGAL & PHARAOH
+  { id: 'alchemy', name: 'Alchemy', price: 3650, collection: 'regal', img: CDN+'Alchemy.jpg?width=600', desc: 'A signature Regal piece — Spring 24 collection.' },
+  { id: 'alice', name: 'Alice', price: 548, collection: 'regal', img: CDN+'Alice.jpg?width=600', desc: 'Light, romantic silhouette.' },
+  { id: 'alora', name: 'Alora', price: 725, collection: 'regal', img: CDN+'Alora.jpg?width=600', desc: 'Modern romantic piece from the Regal collection.' },
+  { id: 'aylin', name: 'Aylin', price: 640, collection: 'pharaoh', img: CDN+'Aylin.jpg?width=600', desc: "A statement piece — Pharaoh's collection." },
+  { id: 'beatrix', name: 'Beatrix', price: 635, collection: 'pharaoh', img: CDN+'Beatrix1.jpg?width=600', desc: "Bold silhouette — Pharaoh's couture." },
+  { id: 'amethyst-star-hat', name: 'Amethyst Star Hat', price: 298, collection: 'nina', img: CDN+'Amethyst-Star-Hat.jpg?width=600', desc: 'Statement hat from the Nina collection.' }
+];
+
+// Curated thematic looks — each "look" is a styled edit of pieces from the collections.
+// In production, this is where celebrity styling looks would live with real licensed photography.
+const CELEBRITIES = [
+  { id: 'rose-couture', name: 'Rose Couture', occasion: 'Bridal & Soirée', portrait: CDN+'Rose-Bridal-Gown-5.jpg?width=800', pieces: ['rose-bridal-gown','rose','rose-star'], intro: "Soft rose tones in hand-embellished silhouettes — the romantic edge of couture." },
+  { id: 'imperial-noir', name: 'Imperial Noir', occasion: 'Black-Tie Statement', portrait: CDN+'Royal-6.jpg?width=800', pieces: ['royal','angel-dress-jacket','angel-suit'], intro: "Sculptural Imperial pieces in deep, dramatic tones for unforgettable evenings." },
+  { id: 'modern-tailoring', name: 'Modern Tailoring', occasion: 'Day to Evening', portrait: CDN+'Bani-2.jpg?width=800', pieces: ['bani','angel-suit','denim-jumpsuit'], intro: "Crisp lines, considered detail — couture for the contemporary wardrobe." },
+  { id: 'blanc-et-noir', name: 'Blanc et Noir', occasion: 'Red Carpet Edit', portrait: CDN+'Blanc-And-Noir-Midi-2.jpg?width=800', pieces: ['blanc-noir-midi','rose-bridal-gown','golden-sunshine'], intro: "A black-and-white edit of signature pieces — high couture, distilled." },
+  { id: 'gemstone-edit', name: 'The Gemstone Edit', occasion: 'Nina Collection', portrait: CDN+'Golden-Sunshine-1.jpg?width=800', pieces: ['golden-sunshine','rose-star','emerald-fusion-saree','amethyst'], intro: "Each piece in the Nina collection represents a gemstone — strength, beauty, freedom." },
+  { id: 'seashell-essentials', name: 'Seashell Essentials', occasion: 'Ready-to-Wear', portrait: CDN+'Studio-Session-8215.jpg?width=800', pieces: ['lumina-crop-top','lumina-wool-skirt','coco-wool-overcoat','eirena-cape'], intro: "Pearl tones, wool and pashmina — refined daywear from the Seashell collection." }
+];
+
+const SIZES = ['XS','S','M','L','XL'];
+
+let state = {
+  navStack: ['home'],
+  cart: JSON.parse(localStorage.getItem('cart') || '[]'),
+  wishlist: JSON.parse(localStorage.getItem('wishlist') || '[]'),
+  currentProduct: null, currentCollection: null, currentCelebrity: null,
+  selectedSize: 'S', filter: 'all'
+};
+
+function saveState() {
+  localStorage.setItem('cart', JSON.stringify(state.cart));
+  localStorage.setItem('wishlist', JSON.stringify(state.wishlist));
+}
+function cartCount() { return state.cart.reduce((n, item) => n + item.qty, 0); }
+function updateCartBadge() { document.getElementById('cart-badge').setAttribute('data-count', cartCount()); }
+
+function navigate(screen, isTab) {
+  if (isTab) state.navStack = [screen];
+  else state.navStack.push(screen);
+  render();
+  document.getElementById('content').scrollTop = 0;
+}
+function goBack() {
+  if (state.navStack.length > 1) { state.navStack.pop(); render(); }
+}
+function openProduct(id) {
+  state.currentProduct = PRODUCTS.find(p => p.id === id);
+  state.selectedSize = 'S'; navigate('product');
+}
+function openCollection(id) {
+  state.currentCollection = COLLECTIONS.find(c => c.id === id);
+  navigate('collection');
+}
+function openCelebrity(id) {
+  state.currentCelebrity = CELEBRITIES.find(c => c.id === id);
+  navigate('celebrity');
+}
+function addToCart() {
+  const p = state.currentProduct;
+  state.cart.push({ id: p.id, name: p.name, price: p.price, img: p.img, size: state.selectedSize, qty: 1 });
+  saveState(); updateCartBadge(); showToast('Added to bag');
+}
+function removeFromCart(idx) {
+  state.cart.splice(idx, 1); saveState(); updateCartBadge(); render();
+}
+function toggleWishlist(id, e) {
+  if (e) e.stopPropagation();
+  const i = state.wishlist.indexOf(id);
+  if (i > -1) { state.wishlist.splice(i, 1); showToast('Removed from wishlist'); }
+  else { state.wishlist.push(id); showToast('Saved to wishlist'); }
+  saveState(); render();
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function viewOnSite(id) {
+  window.open('https://banipasricha.com/products/' + id, '_blank');
+}
+function setFilter(f) { state.filter = f; render(); }
+function selectSize(s) { state.selectedSize = s; render(); }
+
+const screens = {
+  home: () => `
+    <div class="hero">
+      <div class="hero-bg" style="background-image: url('${CDN}Studio-Session-8215.jpg?width=1200');"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-eyebrow">SEASHELL COLLECTION</div>
+        <div class="hero-title">Ocean-inspired<br>Couture</div>
+        <button class="hero-btn" onclick="openCollection('seashell')">EXPLORE →</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="section-label">FEATURED</div>
+      <div class="section-title">The Look Book</div>
+    </div>
+    <div class="h-scroll">
+      ${CELEBRITIES.slice(0,5).map(c => `
+        <div class="celeb-tile" onclick="openCelebrity('${c.id}')">
+          <div class="celeb-tile-img" style="background-image: url('${c.portrait}');"></div>
+          <div class="celeb-tile-name">${c.name}</div>
+          <div class="celeb-tile-sub">VIEW EDIT</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="row">
+      <div class="section-label">COLLECTIONS</div>
+      <div class="section-title">Couture Lines</div>
+    </div>
+    <div class="collection-grid">
+      ${COLLECTIONS.slice(0,4).map(c => `
+        <div class="collection-card" style="background-image: url('${c.image}');" onclick="openCollection('${c.id}')">
+          <div>
+            <div class="collection-card-name">${c.name}</div>
+            <div class="collection-card-link">VIEW →</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="cta-banner">
+      <i class="ti ti-calendar-event"></i>
+      <div class="cta-banner-title">Private Atelier Session</div>
+      <div class="cta-banner-desc">Book a one-on-one couture consultation with Bani</div>
+      <button class="btn-primary" style="width: auto;" onclick="navigate('atelier', true)">BOOK NOW →</button>
+    </div>
+    <div style="height: 20px"></div>
+  `,
+  shop: () => {
+    const filtered = state.filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.collection === state.filter);
+    return `
+      <div class="shop-header">
+        <div class="section-title" style="font-size: 28px">Shop All</div>
+        <div style="font-size: 12px; color: #888; margin-top: 4px">${filtered.length} pieces</div>
+      </div>
+      <div class="filter-row">
+        <button class="filter-chip ${state.filter==='all'?'active':''}" onclick="setFilter('all')">ALL</button>
+        ${COLLECTIONS.map(c => `<button class="filter-chip ${state.filter===c.id?'active':''}" onclick="setFilter('${c.id}')">${c.name.toUpperCase()}</button>`).join('')}
+      </div>
+      <div class="product-grid">
+        ${filtered.map(p => `
+          <div class="product-card" onclick="openProduct('${p.id}')">
+            <div class="product-img" style="background-image: url('${p.img}');">
+              <i class="ti ti-heart wishlist ${state.wishlist.includes(p.id)?'active':''}" onclick="toggleWishlist('${p.id}', event)"></i>
+            </div>
+            <div class="product-name">${p.name}</div>
+            <div class="product-price">£${p.price.toLocaleString()}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  },
+  closet: () => `
+    <div class="shop-header">
+      <div class="section-label">CURATED EDITS</div>
+      <div class="section-title" style="font-size: 28px">The Look Book</div>
+      <div style="font-size: 12px; color: #888; margin-top: 6px">Styled edits across the collections</div>
+    </div>
+    ${CELEBRITIES.map(c => `
+      <div class="closet-row" onclick="openCelebrity('${c.id}')">
+        <div class="closet-img" style="background-image: url('${c.portrait}');"></div>
+        <div class="closet-info">
+          <div class="closet-name">${c.name}</div>
+          <div class="closet-occ">${c.occasion.toUpperCase()}</div>
+          <div class="closet-link">${c.pieces.length} pieces · SHOP →</div>
+        </div>
+      </div>
+    `).join('')}
+  `,
+  atelier: () => `
+    <div class="atelier-hero" style="background-image: url('${CDN}Royal-6.jpg?width=1200');">
+      <i class="ti ti-needle"></i>
+      <div class="atelier-hero-title">The Atelier</div>
+      <div class="atelier-hero-sub">BESPOKE COUTURE</div>
+    </div>
+    <div class="atelier-body">
+      <div class="atelier-intro">Commission a one-of-a-kind piece, hand-crafted by Bani's atelier. Choose your fabric, embroidery, and silhouette.</div>
+      ${[
+        {icon:'ti-calendar', t:'Book Consultation', s:'Virtual or in-person · 60 min'},
+        {icon:'ti-ruler', t:'Get Measured', s:'At-home tailor visit'},
+        {icon:'ti-palette', t:'Fabric Library', s:'Browse silks, brocades, organzas'},
+        {icon:'ti-sparkles', t:'Embroidery Studio', s:'Hand-stitched, zardozi, sequin'}
+      ].map(item => `
+        <div class="atelier-item" onclick="showToast('Coming soon — full booking flow')">
+          <i class="ti ${item.icon} lead"></i>
+          <div class="atelier-item-content">
+            <div class="atelier-item-title">${item.t}</div>
+            <div class="atelier-item-sub">${item.s}</div>
+          </div>
+          <i class="ti ti-chevron-right chev"></i>
+        </div>
+      `).join('')}
+      <button class="btn-primary" style="margin-top: 12px" onclick="showToast('Commission request sent')">START COMMISSION →</button>
+    </div>
+  `,
+  profile: () => `
+    <div class="profile-header">
+      <div class="avatar">A</div>
+      <div style="font-family: 'Cormorant Garamond', serif; font-size: 22px">Anaya Singh</div>
+      <div class="vip-badge">★ VIP MEMBER</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val">${state.cart.length}</div><div class="stat-lbl">IN BAG</div></div>
+      <div class="stat-card"><div class="stat-val">${state.wishlist.length}</div><div class="stat-lbl">WISHLIST</div></div>
+    </div>
+    <div class="menu-list">
+      ${[
+        {icon:'ti-package', t:'My Orders'},
+        {icon:'ti-heart', t:'Wishlist'},
+        {icon:'ti-calendar', t:'Atelier Bookings'},
+        {icon:'ti-map-pin', t:'Addresses'},
+        {icon:'ti-bell', t:'Notifications'},
+        {icon:'ti-headset', t:'Concierge Support'},
+        {icon:'ti-leaf', t:'Sustainability'},
+        {icon:'ti-info-circle', t:'About Bani'}
+      ].map(item => `
+        <div class="menu-item" onclick="showToast('${item.t} — coming soon')">
+          <i class="ti ${item.icon} lead"></i>
+          <div class="menu-item-label">${item.t}</div>
+          <i class="ti ti-chevron-right chev"></i>
+        </div>
+      `).join('')}
+    </div>
+  `,
+  product: () => {
+    const p = state.currentProduct;
+    const coll = COLLECTIONS.find(c => c.id === p.collection);
+    return `
+      <div class="pd-img" style="background-image: url('${p.img}');">
+        <i class="ti ti-heart" style="position: absolute; top: 16px; right: 16px; font-size: 26px; color: ${state.wishlist.includes(p.id)?'#c94d4d':'white'}; text-shadow: 0 1px 4px rgba(0,0,0,0.3);" onclick="toggleWishlist('${p.id}', event)"></i>
+        <div class="pd-dots"><div class="pd-dot active"></div><div class="pd-dot"></div><div class="pd-dot"></div></div>
+      </div>
+      <div class="pd-body">
+        <div class="pd-collection-label">${coll.name.toUpperCase()}</div>
+        <div class="pd-name">${p.name}</div>
+        <div class="pd-price">£${p.price.toLocaleString()}</div>
+        <div class="pd-desc">${p.desc}</div>
+        <div class="pd-size-label">SIZE</div>
+        <div class="pd-size-row">
+          ${SIZES.map(s => `<button class="pd-size ${state.selectedSize===s?'active':''}" onclick="selectSize('${s}')">${s}</button>`).join('')}
+        </div>
+        <div class="pd-buttons">
+          <button class="btn-primary" onclick="addToCart()">ADD TO BAG</button>
+          <button class="btn-secondary" onclick="navigate('atelier', true)">BOOK ATELIER FITTING</button>
+        </div>
+        <a class="pd-view-site" onclick="viewOnSite('${p.id}')" style="cursor:pointer;">VIEW ON BANIPASRICHA.COM →</a>
+        <div class="pd-sustainability">
+          <i class="ti ti-leaf"></i>
+          <div class="pd-sustainability-text">Crafted sustainably. Timeless piece, designed to be worn for years or upcycled.</div>
+        </div>
+      </div>
+    `;
+  },
+  collection: () => {
+    const c = state.currentCollection;
+    const items = PRODUCTS.filter(p => p.collection === c.id);
+    return `
+      <div class="coll-hero" style="background-image: url('${c.image}');">
+        <div class="coll-hero-eyebrow">COLLECTION</div>
+        <div class="coll-hero-title">${c.name}</div>
+        <div class="coll-hero-desc">${c.desc}</div>
+      </div>
+      <div class="coll-count">${items.length} pieces</div>
+      <div class="coll-grid">
+        ${items.map(p => `
+          <div class="coll-item" style="background-image: url('${p.img}');" onclick="openProduct('${p.id}')">
+            <div>
+              <div class="coll-item-name">${p.name}</div>
+              <div class="coll-item-price">£${p.price.toLocaleString()}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  },
+  celebrity: () => {
+    const c = state.currentCelebrity;
+    const items = c.pieces.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+    return `
+      <div class="celeb-hero" style="background-image: url('${c.portrait}');">
+        <div class="celeb-hero-info">
+          <div class="celeb-hero-eyebrow">THE LOOK BOOK</div>
+          <div class="celeb-hero-name">${c.name}</div>
+          <div class="celeb-hero-sub">${c.occasion} · ${c.pieces.length} pieces</div>
+        </div>
+      </div>
+      <div class="celeb-body">
+        <div class="celeb-intro">${c.intro}</div>
+        <div class="celeb-shop-label">SHOP THE LOOKS</div>
+        ${items.map(p => `
+          <div class="celeb-look-row" onclick="openProduct('${p.id}')">
+            <div class="celeb-look-img" style="background-image: url('${p.img}');"></div>
+            <div class="celeb-look-info">
+              <div class="celeb-look-name">${p.name}</div>
+              <div class="celeb-look-price">£${p.price.toLocaleString()}</div>
+            </div>
+            <i class="ti ti-arrow-right"></i>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  },
+  cart: () => {
+    if (state.cart.length === 0) {
+      return `
+        <div class="cart-empty">
+          <i class="ti ti-shopping-bag"></i>
+          <div class="cart-empty-title">Your bag is empty</div>
+          <div class="cart-empty-sub">Add couture pieces to begin</div>
+          <button class="btn-primary" style="max-width: 200px; margin: 0 auto;" onclick="navigate('shop', true)">SHOP NOW →</button>
+        </div>
+      `;
+    }
+    const subtotal = state.cart.reduce((s, i) => s + i.price, 0);
+    return `
+      <div class="shop-header">
+        <div class="section-title" style="font-size: 26px">Your Bag</div>
+        <div style="font-size: 12px; color: #888; margin-top: 4px">${state.cart.length} item${state.cart.length===1?'':'s'}</div>
+      </div>
+      ${state.cart.map((item, i) => `
+        <div class="cart-item">
+          <div class="cart-item-img" style="background-image: url('${item.img}');"></div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-size">Size: ${item.size}</div>
+            <div class="cart-item-price">£${item.price.toLocaleString()}</div>
+          </div>
+          <button class="cart-item-remove" onclick="removeFromCart(${i})" aria-label="Remove"><i class="ti ti-x"></i></button>
+        </div>
+      `).join('')}
+      <div class="cart-summary">
+        <div class="cart-total-row"><span>Subtotal</span><span>£${subtotal.toLocaleString()}</span></div>
+        <div class="cart-total-row"><span>Shipping</span><span>Complimentary</span></div>
+        <div class="cart-total-row grand"><span>Total</span><span>£${subtotal.toLocaleString()}</span></div>
+        <button class="btn-primary" style="margin-top: 10px" onclick="window.open('https://banipasricha.com/cart','_blank')">CHECKOUT ON SITE →</button>
+      </div>
+    `;
+  }
+};
+
+function render() {
+  const screen = state.navStack[state.navStack.length - 1];
+  document.getElementById('content').innerHTML = screens[screen]();
+  const isSub = ['product','collection','celebrity','cart'].includes(screen) || state.navStack.length > 1;
+  document.getElementById('back-btn').classList.toggle('visible', isSub);
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === screen));
+  updateCartBadge();
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('installDismissed')) {
+    setTimeout(() => document.getElementById('install-prompt').classList.add('show'), 3000);
+  }
+});
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; hideInstall(); });
+  }
+}
+function hideInstall() {
+  document.getElementById('install-prompt').classList.remove('show');
+  localStorage.setItem('installDismissed', '1');
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  });
+}
+
+render();
+</script>
+</body>
+</html>
